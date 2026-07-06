@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@toon-format/toon": "^2.3.0",
+    "bottleneck": "^2.19.5",
     "safe-regex": "^2.1.1"
   }
 }

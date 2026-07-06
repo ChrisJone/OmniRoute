@@ -3,8 +3,6 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { source } from "@/lib/source";
 import type { ReactNode } from "react";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { Suspense } from "react";
-import LanguageSelector from "@/shared/components/LanguageSelector";
 
 export const metadata = {
   title: {
@@ -23,11 +21,7 @@ const docsLayoutOptions: BaseLayoutProps = {
   nav: {
     title: "OmniRoute Docs",
     url: "/docs",
-    children: (
-      <Suspense fallback={<div className="w-24 h-8" />}>
-        <LanguageSelector />
-      </Suspense>
-    ),
+    children: null,
   },
   links: [
     {
