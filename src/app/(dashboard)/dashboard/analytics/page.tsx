@@ -13,12 +13,7 @@ import SearchAnalyticsTab from "./SearchAnalyticsTab";
 import DiversityScoreCard from "./components/DiversityScoreCard";
 
 type AnalyticsTab =
-  | "overview"
-  | "evals"
-  | "search"
-  | "utilization"
-  | "combo-health"
-  | "route-trace";
+  "overview" | "evals" | "search" | "utilization" | "combo-health" | "route-trace";
 
 const ANALYTICS_TABS: Array<{
   id: AnalyticsTab;
@@ -26,17 +21,17 @@ const ANALYTICS_TABS: Array<{
   label: string;
   icon: string;
 }> = [
-  { id: "overview", labelKey: "overview", label: "Overview", icon: "analytics" },
-  { id: "evals", labelKey: "evals", label: "Evals", icon: "science" },
-  { id: "search", labelKey: "search", label: "Search", icon: "travel_explore" },
-  { id: "utilization", labelKey: "utilization", label: "Utilization", icon: "monitoring" },
+  { id: "overview", labelKey: "overview", label: "概述", icon: "analytics" },
+  { id: "evals", labelKey: "evals", label: "评测", icon: "science" },
+  { id: "search", labelKey: "search", label: "搜索分析", icon: "travel_explore" },
+  { id: "utilization", labelKey: "utilization", label: "利用率", icon: "monitoring" },
   {
     id: "combo-health",
     labelKey: "comboHealth",
-    label: "Combo Health",
+    label: "组合健康状况",
     icon: "health_and_safety",
   },
-  { id: "route-trace", labelKey: "routeTrace", label: "Route Trace", icon: "alt_route" },
+  { id: "route-trace", labelKey: "routeTrace", label: "路由追踪", icon: "alt_route" },
 ];
 
 type AnalyticsTranslator = ((key: string, values?: Record<string, unknown>) => string) & {
@@ -82,7 +77,7 @@ function AnalyticsPageContent() {
     <div className="flex flex-col gap-6">
       <div
         role="tablist"
-        aria-label="Analytics sections"
+        aria-label={analyticsText(t, "tabSectionsAria", "分析分区")}
         className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1"
       >
         {ANALYTICS_TABS.map((tab) => {

@@ -35,32 +35,32 @@ describe("COMPRESSION_CONTEXT_GROUP contains all 4 engine items", () => {
     });
   }
 
-  it('headroom has href "/dashboard/context/headroom" and labelFallback "Headroom"', () => {
+  it('headroom has href "/dashboard/context/headroom" and labelFallback "余量压缩"', () => {
     const item = itemMap.get("context-headroom");
     assert.ok(item, "context-headroom item not found");
     assert.equal(item.href, "/dashboard/context/headroom");
-    assert.equal(item.labelFallback, "Headroom");
+    assert.equal(item.labelFallback, "余量压缩");
   });
 
-  it('session-dedup has href "/dashboard/context/session-dedup" and labelFallback "Session Dedup"', () => {
+  it('session-dedup has href "/dashboard/context/session-dedup" and labelFallback "会话去重"', () => {
     const item = itemMap.get("context-session-dedup");
     assert.ok(item, "context-session-dedup item not found");
     assert.equal(item.href, "/dashboard/context/session-dedup");
-    assert.equal(item.labelFallback, "Session Dedup");
+    assert.equal(item.labelFallback, "会话去重");
   });
 
-  it('ccr has href "/dashboard/context/ccr" and labelFallback "CCR"', () => {
+  it('ccr has href "/dashboard/context/ccr" and labelFallback "CCR 检索"', () => {
     const item = itemMap.get("context-ccr");
     assert.ok(item, "context-ccr item not found");
     assert.equal(item.href, "/dashboard/context/ccr");
-    assert.equal(item.labelFallback, "CCR");
+    assert.equal(item.labelFallback, "CCR 检索");
   });
 
-  it('llmlingua has href "/dashboard/context/llmlingua" and labelFallback "LLMLingua"', () => {
+  it('llmlingua has href "/dashboard/context/llmlingua" and labelFallback "语义剪枝"', () => {
     const item = itemMap.get("context-llmlingua");
     assert.ok(item, "context-llmlingua item not found");
     assert.equal(item.href, "/dashboard/context/llmlingua");
-    assert.equal(item.labelFallback, "LLMLingua");
+    assert.equal(item.labelFallback, "语义剪枝");
   });
 
   it("4 engine items appear after context-rtk and before compression-studio", () => {

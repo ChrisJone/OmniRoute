@@ -93,5 +93,5 @@ test("costs section titleKey is costsSection", () => {
   const section = findSection("costs");
   assert.ok(section, "costs section must exist");
   assert.equal(section.titleKey, "costsSection");
-  assert.equal(section.titleFallback, "Costs");
+  assert.equal(section.titleFallback, "成本");
 });

@@ -12,12 +12,12 @@ import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
 import { STATUS_HEX } from "@/shared/constants/statusColors";
 
-const STATUS_MAP = {
-  healthy: { icon: "check_circle", color: STATUS_HEX.success, tooltip: "All tokens healthy" },
-  warning: { icon: "warning", color: STATUS_HEX.warning, tooltip: "Some tokens need attention" },
-  error: { icon: "error", color: STATUS_HEX.error, tooltip: "Token refresh failures detected" },
-  unknown: { icon: "help", color: STATUS_HEX.muted, tooltip: "Health status unknown" },
-};
+const STATUS_META = {
+  healthy: { icon: "check_circle", color: STATUS_HEX.success, tooltipKey: "tokenHealthAllHealthy" },
+  warning: { icon: "warning", color: STATUS_HEX.warning, tooltipKey: "tokenHealthNeedsAttention" },
+  error: { icon: "error", color: STATUS_HEX.error, tooltipKey: "tokenHealthRefreshFailed" },
+  unknown: { icon: "help", color: STATUS_HEX.muted, tooltipKey: "tokenHealthUnknown" },
+} as const;
 
 export default function TokenHealthBadge() {
   const t = useTranslations("stats");
@@ -44,7 +44,8 @@ export default function TokenHealthBadge() {
 
   if (!health || health.total === 0) return null;
 
-  const status = STATUS_MAP[health.status] || STATUS_MAP.unknown;
+  const status = STATUS_META[health.status] || STATUS_META.unknown;
+  const tooltip = t(status.tooltipKey);
 
   return (
     <div
@@ -54,7 +55,7 @@ export default function TokenHealthBadge() {
     >
       <button
         className="flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-surface/30 transition-colors"
-        title={status.tooltip}
+        title={tooltip}
       >
         <span className="material-symbols-outlined text-[18px]" style={{ color: status.color }}>
           {status.icon}

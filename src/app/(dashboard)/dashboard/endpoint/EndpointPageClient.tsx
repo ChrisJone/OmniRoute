@@ -19,12 +19,7 @@ const CLOUD_ACTION_TIMEOUT_MS = 15000;
 
 type TranslationValues = Record<string, string | number | boolean | Date>;
 type CloudflaredTunnelPhase =
-  | "unsupported"
-  | "not_installed"
-  | "stopped"
-  | "starting"
-  | "running"
-  | "error";
+  "unsupported" | "not_installed" | "stopped" | "starting" | "running" | "error";
 
 type CloudflaredTunnelStatus = {
   supported: boolean;
@@ -43,12 +38,7 @@ type CloudflaredTunnelStatus = {
 };
 
 type TailscaleTunnelPhase =
-  | "unsupported"
-  | "not_installed"
-  | "needs_login"
-  | "stopped"
-  | "running"
-  | "error";
+  "unsupported" | "not_installed" | "needs_login" | "stopped" | "running" | "error";
 
 type TailscaleTunnelStatus = {
   supported: boolean;
@@ -70,13 +60,7 @@ type TailscaleTunnelStatus = {
 };
 
 type NgrokTunnelPhase =
-  | "unsupported"
-  | "not_installed"
-  | "stopped"
-  | "needs_auth"
-  | "starting"
-  | "running"
-  | "error";
+  "unsupported" | "not_installed" | "stopped" | "needs_auth" | "starting" | "running" | "error";
 
 type NgrokTunnelStatus = {
   supported: boolean;
@@ -124,13 +108,6 @@ type EndpointTunnelVisibility = {
 };
 
 type EndpointTab = "apis" | "mcp" | "a2a" | "context-sources";
-
-const ENDPOINT_TABS: Array<{ value: EndpointTab; label: string; icon: string }> = [
-  { value: "apis", label: "APIs", icon: "api" },
-  { value: "mcp", label: "MCP", icon: "extension" },
-  { value: "a2a", label: "A2A", icon: "hub" },
-  { value: "context-sources", label: "Context Sources", icon: "database" },
-];
 
 const DEFAULT_TUNNEL_VISIBILITY: EndpointTunnelVisibility = {
   showCloudflaredTunnel: true,
@@ -207,6 +184,16 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
         return fallback;
       }
     },
+    [t]
+  );
+
+  const endpointTabs = useMemo(
+    () => [
+      { value: "apis" as const, label: t("tabApis"), icon: "api" },
+      { value: "mcp" as const, label: t("tabMcp"), icon: "extension" },
+      { value: "a2a" as const, label: t("tabA2a"), icon: "hub" },
+      { value: "context-sources" as const, label: t("tabContextSources"), icon: "database" },
+    ],
     [t]
   );
 
@@ -1101,17 +1088,17 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
   const currentEndpoint = cloudEnabled && cloudEndpointNew ? cloudEndpointNew : baseUrl;
 
   const activeUrls = [
-    { label: "Local", url: baseUrl, key: "active_local" },
+    { label: t("endpointLabelLocal"), url: baseUrl, key: "active_local" },
     ...(cloudEnabled && cloudEndpointNew
-      ? [{ label: "Cloud", url: cloudEndpointNew, key: "active_cloud" }]
+      ? [{ label: t("endpointLabelCloud"), url: cloudEndpointNew, key: "active_cloud" }]
       : []),
     ...(cloudflaredStatus?.running && cloudflaredStatus.apiUrl
-      ? [{ label: "Cloudflare", url: cloudflaredStatus.apiUrl, key: "active_cf" }]
+      ? [{ label: t("endpointLabelCloudflare"), url: cloudflaredStatus.apiUrl, key: "active_cf" }]
       : []),
     ...(tailscaleStatus?.running && (tailscaleStatus.apiUrl ?? tailscaleStatus.tunnelUrl)
       ? [
           {
-            label: "Tailscale",
+            label: t("endpointLabelTailscale"),
             url: tailscaleStatus.apiUrl ?? tailscaleStatus.tunnelUrl ?? "",
             key: "active_ts",
           },
@@ -1249,10 +1236,10 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
   return (
     <div className="flex flex-col gap-8">
       <SegmentedControl
-        options={ENDPOINT_TABS}
+        options={endpointTabs}
         value={activeEndpointTab}
         onChange={(value) => setActiveEndpointTab(value as EndpointTab)}
-        aria-label="Endpoint sections"
+        aria-label={t("tabsAria")}
         className="w-fit"
       />
 
@@ -1300,7 +1287,7 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
         {activeUrls.length > 0 && (
           <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3">
             <p className="text-[10px] font-semibold text-primary uppercase tracking-wider mb-2">
-              Active Endpoints
+              {t("activeEndpoints")}
             </p>
             <div className="flex flex-col gap-1.5">
               {activeUrls.map(({ label, url, key }) => (
@@ -1354,7 +1341,7 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
             </div>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-green-500/10 border border-green-500/30 text-green-400 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-              Running
+              {t("statusRunning")}
             </span>
             <button
               onClick={() => void copy(baseUrl, "endpoint_url")}
@@ -1373,7 +1360,7 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
               network_node
             </span>
             <span className="text-[10px] font-semibold text-text-muted uppercase tracking-wider">
-              Tunnels
+              {t("tunnelsSection")}
             </span>
             <div className="flex-1 h-px bg-border/50" />
             <span className="text-[10px] text-text-muted">
@@ -1399,7 +1386,7 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${cloudEnabled ? "bg-green-400 animate-pulse" : "bg-text-muted"}`}
               />
-              {cloudEnabled ? "Active" : "Disabled"}
+              {cloudEnabled ? t("statusActive") : t("statusDisabled")}
             </span>
             {cloudEnabled ? (
               <Button
@@ -1425,7 +1412,7 @@ export default function APIPageClient({ machineId }: Readonly<APIPageClientProps
               </Button>
             ) : (
               <span className="text-xs text-text-muted shrink-0 px-2 py-1 rounded border border-border/70 bg-surface">
-                Not configured
+                {t("cloudNotConfigured")}
               </span>
             )}
           </div>

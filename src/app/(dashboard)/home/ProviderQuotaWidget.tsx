@@ -60,16 +60,16 @@ export function AutoRefreshButtonLabel({
   }, [autoRefreshIntervalMs, refreshingAll, lastRefreshAllAt]);
 
   if (refreshingAll) {
-    return <>{tr("refreshing", "Refreshing")}</>;
+    return <>{tr("refreshing", "刷新中")}</>;
   }
 
   if (autoRefreshIntervalMs <= 0) {
-    return <>{tr("refreshAll", "Refresh All")}</>;
+    return <>{tr("refreshAll", "全部刷新")}</>;
   }
 
   return (
     <>
-      {tr("autoRefreshing", "Auto-refreshing")}{" "}
+      {tr("autoRefreshing", "自动刷新中")}{" "}
       {formatAutoRefreshCountdown(Math.max(0, autoRefreshIntervalMs - (now - lastRefreshAllAt)))}
     </>
   );
@@ -198,9 +198,9 @@ export default function ProviderQuotaWidget({ autoRefreshInterval = 0 }: Provide
             account_balance
           </span>
           <div>
-            <h3 className="font-semibold text-base">{tr("providerQuota", "Provider Quota")}</h3>
+            <h3 className="font-semibold text-base">{tr("providerQuota", "提供商配额")}</h3>
             <p className="text-[11px] text-text-muted -mt-0.5">
-              {tr("providerQuotaHomeHint", "Live status across connected accounts")}
+              {tr("providerQuotaHomeHint", "已连接账户的实时状态")}
             </p>
           </div>
         </div>
@@ -211,8 +211,8 @@ export default function ProviderQuotaWidget({ autoRefreshInterval = 0 }: Provide
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-bg-subtle text-xs font-medium text-text-main disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface transition-colors"
           title={
             autoRefreshIntervalMs > 0
-              ? tr("autoRefreshing", "Auto-refreshing")
-              : tr("refreshAll", "Refresh All")
+              ? tr("autoRefreshing", "自动刷新中")
+              : tr("refreshAll", "全部刷新")
           }
         >
           <span
@@ -236,16 +236,13 @@ export default function ProviderQuotaWidget({ autoRefreshInterval = 0 }: Provide
         {loading ? (
           <div className="flex items-center justify-center py-8 text-text-muted text-sm">
             <span className="material-symbols-outlined animate-spin mr-2">progress_activity</span>
-            {tr("loadingQuotas", "Loading...")}
+            {tr("loadingQuotas", "加载中...")}
           </div>
         ) : providerEntries.length === 0 ? (
           <div className="text-center py-6 text-sm text-text-muted">
-            {tr("noProviders", "No Providers Connected")}
+            {tr("noProviders", "未连接任何提供商")}
             <div className="mt-1 text-xs">
-              {tr(
-                "connectProvidersForQuota",
-                "Connect to providers with OAuth to track your API quota limits and usage."
-              )}
+              {tr("connectProvidersForQuota", "连接 OAuth 提供商以跟踪 API 配额限制与用量。")}
             </div>
           </div>
         ) : (
@@ -271,7 +268,7 @@ export default function ProviderQuotaWidget({ autoRefreshInterval = 0 }: Provide
                   </div>
 
                   {hasQuota ? (
-                    <div className="text-xs text-text-muted" title={tr("details", "Details")}>
+                    <div className="text-xs text-text-muted" title={tr("details", "详情")}>
                       {Object.keys(cache.quotas).length}
                     </div>
                   ) : (
@@ -280,7 +277,7 @@ export default function ProviderQuotaWidget({ autoRefreshInterval = 0 }: Provide
                       onClick={refreshAll}
                       className="text-left text-xs text-amber-600 dark:text-amber-500 hover:underline"
                     >
-                      {tr("refreshAll", "Refresh All")}
+                      {tr("refreshAll", "全部刷新")}
                     </button>
                   )}
 
@@ -293,7 +290,7 @@ export default function ProviderQuotaWidget({ autoRefreshInterval = 0 }: Provide
 
         <div className="mt-3 text-[11px] text-right text-text-muted">
           <a href="/dashboard/usage?tab=limits" className="hover:text-primary hover:underline">
-            {tr("viewDetails", "View details")}
+            {tr("viewDetails", "查看详情")}
             <span aria-hidden="true"> &rarr;</span>
           </a>
         </div>

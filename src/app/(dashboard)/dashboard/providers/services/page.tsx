@@ -1,7 +1,9 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { cn } from "@/shared/utils/cn";
+import { safeTranslate } from "@/shared/utils/safeTranslate";
 import { CliproxyServiceTab } from "./tabs/CliproxyServiceTab";
 import { NinerouterServiceTab } from "./tabs/NinerouterServiceTab";
 import { MuxServiceTab } from "./tabs/MuxServiceTab";
@@ -9,14 +11,15 @@ import { BifrostServiceTab } from "./tabs/BifrostServiceTab";
 
 type Tab = "cliproxy" | "9router" | "mux" | "bifrost";
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "cliproxy", label: "CLIProxyAPI", icon: "swap_horiz" },
-  { id: "9router", label: "9Router", icon: "route" },
-  { id: "mux", label: "Mux", icon: "hub" },
-  { id: "bifrost", label: "Bifrost", icon: "bolt" },
+const TABS: { id: Tab; labelKey: string; labelFallback: string; icon: string }[] = [
+  { id: "cliproxy", labelKey: "tabCliproxy", labelFallback: "CLIProxyAPI", icon: "swap_horiz" },
+  { id: "9router", labelKey: "tab9router", labelFallback: "9Router", icon: "route" },
+  { id: "mux", labelKey: "tabMux", labelFallback: "Mux", icon: "hub" },
+  { id: "bifrost", labelKey: "tabBifrost", labelFallback: "Bifrost", icon: "bolt" },
 ];
 
 export default function ServicesPage() {
+  const t = useTranslations("embeddedServicesPage");
   const sp = useSearchParams();
   const router = useRouter();
   const active = (sp.get("tab") ?? "cliproxy") as Tab;
@@ -28,14 +31,10 @@ export default function ServicesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-xl font-semibold text-text-primary">Embedded Services</h1>
-        <p className="text-sm text-text-muted mt-1">
-          External engines managed on demand — CLIProxyAPI, 9Router, Mux, and Bifrost. Accessible on
-          loopback only.
-        </p>
+        <h1 className="text-xl font-semibold text-text-primary">{t("title")}</h1>
+        <p className="text-sm text-text-muted mt-1">{t("description")}</p>
       </header>
 
-      {/* Tab strip */}
       <div className="flex gap-1 border-b border-border">
         {TABS.map((tab) => (
           <button
@@ -51,12 +50,11 @@ export default function ServicesPage() {
             aria-current={active === tab.id ? "page" : undefined}
           >
             <span className="material-symbols-outlined text-[16px] leading-none">{tab.icon}</span>
-            {tab.label}
+            {safeTranslate(t, tab.labelKey, tab.labelFallback)}
           </button>
         ))}
       </div>
 
-      {/* Tab content */}
       <div>
         {active === "cliproxy" && <CliproxyServiceTab />}
         {active === "9router" && <NinerouterServiceTab />}

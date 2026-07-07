@@ -10,16 +10,16 @@ test("analytics page exposes the restored analytics tab shell", () => {
   const source = readSource("src/app/(dashboard)/dashboard/analytics/page.tsx");
 
   assert.ok(source.includes('role="tablist"'));
-  assert.ok(source.includes('aria-label="Analytics sections"'));
-  for (const label of [
-    "Overview",
-    "Evals",
-    "Search",
-    "Utilization",
-    "Combo Health",
-    "Route Trace",
+  assert.ok(source.includes("tabSectionsAria"));
+  for (const labelKey of [
+    "overview",
+    "evals",
+    "search",
+    "utilization",
+    "comboHealth",
+    "routeTrace",
   ]) {
-    assert.ok(source.includes('label: "' + label + '"'));
+    assert.ok(source.includes(`labelKey: "${labelKey}"`));
   }
   for (const tabId of [
     "overview",
@@ -36,9 +36,9 @@ test("analytics page exposes the restored analytics tab shell", () => {
 test("endpoint page keeps APIs, MCP, and A2A as in-page tabs", () => {
   const source = readSource("src/app/(dashboard)/dashboard/endpoint/EndpointPageClient.tsx");
 
-  assert.ok(source.includes('type EndpointTab = "apis" | "mcp" | "a2a"'));
-  for (const label of ["APIs", "MCP", "A2A"]) {
-    assert.ok(source.includes('label: "' + label + '"'));
+  assert.ok(source.includes('type EndpointTab = "apis" | "mcp" | "a2a" | "context-sources"'));
+  for (const labelKey of ["tabApis", "tabMcp", "tabA2a", "tabContextSources"]) {
+    assert.ok(source.includes(`t("${labelKey}")`));
   }
   assert.ok(source.includes('useState<EndpointTab>("apis")'));
   assert.ok(source.includes('activeEndpointTab === "mcp" ? <McpDashboardPage /> : null'));

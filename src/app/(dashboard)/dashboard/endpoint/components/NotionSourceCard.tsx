@@ -6,6 +6,7 @@ import { Card, Button, Input, Badge } from "@/shared/components";
 
 export default function NotionSourceCard() {
   const t = useTranslations("endpoint");
+  const tc = useTranslations("common");
   const [connected, setConnected] = useState(false);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export default function NotionSourceCard() {
 
   const handleSaveToken = async () => {
     if (!token.trim()) {
-      setMessage({ type: "error", text: "Please enter a Notion integration token" });
+      setMessage({ type: "error", text: t("notionTokenRequired") });
       return;
     }
     setBusy(true);
@@ -53,11 +54,14 @@ export default function NotionSourceCard() {
         setConnected(true);
         setMessage({ type: "success", text: data.message });
       } else {
-        setMessage({ type: "error", text: data.error ?? "Failed to connect" });
+        setMessage({ type: "error", text: data.error ?? t("notionFailedConnect") });
         setConnected(false);
       }
     } catch (err) {
-      setMessage({ type: "error", text: err instanceof Error ? err.message : "Connection failed" });
+      setMessage({
+        type: "error",
+        text: err instanceof Error ? err.message : t("notionFailedConnect"),
+      });
     } finally {
       setBusy(false);
     }
@@ -74,10 +78,13 @@ export default function NotionSourceCard() {
         setToken("");
         setMessage({ type: "success", text: data.message });
       } else {
-        setMessage({ type: "error", text: data.error ?? "Failed to disconnect" });
+        setMessage({ type: "error", text: data.error ?? t("notionFailedDisconnect") });
       }
     } catch (err) {
-      setMessage({ type: "error", text: err instanceof Error ? err.message : "Disconnect failed" });
+      setMessage({
+        type: "error",
+        text: err instanceof Error ? err.message : t("notionFailedDisconnect"),
+      });
     } finally {
       setBusy(false);
     }
@@ -95,14 +102,12 @@ export default function NotionSourceCard() {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-sm">Notion</span>
+              <span className="font-semibold text-sm">{t("notionTitle")}</span>
               <Badge variant={connected ? "success" : "default"}>
-                {connected ? "Connected" : "Not connected"}
+                {connected ? tc("connected") : tc("disconnected")}
               </Badge>
             </div>
-            <p className="text-xs text-text-muted mt-0.5">
-              Search, read, query, and write to Notion through routed AI models
-            </p>
+            <p className="text-xs text-text-muted mt-0.5">{t("notionDescription")}</p>
           </div>
           <span
             className={`material-symbols-outlined text-text-muted text-lg transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -131,23 +136,23 @@ export default function NotionSourceCard() {
             {!connected ? (
               <div className="flex flex-col gap-2">
                 <label className="text-xs text-text-muted font-medium">
-                  Notion Internal Integration Token
+                  {t("notionTokenLabel")}
                 </label>
                 <div className="flex gap-2">
                   <Input
                     type="password"
                     value={token}
                     onChange={(e) => setToken(e.target.value)}
-                    placeholder="ntn_... or secret_..."
+                    placeholder={t("notionTokenPlaceholder")}
                     disabled={busy}
                     className="font-mono text-sm flex-1"
                   />
                   <Button onClick={handleSaveToken} loading={busy} variant="primary" size="sm">
-                    Connect
+                    {t("notionConnect")}
                   </Button>
                 </div>
                 <p className="text-[10px] text-text-muted">
-                  Create an Internal Integration at{" "}
+                  {t("notionTokenHint")}{" "}
                   <code className="text-primary font-mono bg-surface/80 px-1 rounded">
                     https://www.notion.so/profile/integrations
                   </code>
@@ -155,9 +160,7 @@ export default function NotionSourceCard() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-text-muted flex-1">
-                  Token configured. Notion tools are available via MCP.
-                </span>
+                <span className="text-xs text-text-muted flex-1">{t("notionConnectedHint")}</span>
                 <Button
                   onClick={handleDisconnect}
                   loading={busy}
@@ -165,7 +168,7 @@ export default function NotionSourceCard() {
                   size="sm"
                   className="border-red-500/30! text-red-400! hover:bg-red-500/10!"
                 >
-                  Disconnect
+                  {t("notionDisconnect")}
                 </Button>
               </div>
             )}

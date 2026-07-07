@@ -14,6 +14,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { translateEngineMeta, translateEngineLevel } from "@/shared/utils/compressionEngineI18n";
 // Import Card/Toggle from their direct module paths rather than the @/shared/components
 // barrel: the barrel transitively pulls a heavy/Node-only module that hangs the
 // vitest/jsdom component test. Direct imports resolve identically under Next.js.
@@ -87,13 +88,16 @@ function normalizeEngines(raw: unknown): Record<string, EngineToggle> {
   const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, EngineToggle>;
   for (const id of ENGINE_IDS) {
     const cur = source[id];
-    engines[id] = cur ? { enabled: cur.enabled === true, ...(cur.level ? { level: cur.level } : {}) } : { enabled: false };
+    engines[id] = cur
+      ? { enabled: cur.enabled === true, ...(cur.level ? { level: cur.level } : {}) }
+      : { enabled: false };
   }
   return engines;
 }
 
 export default function CompressionPanel() {
   const t = useTranslations("settings");
+  const ts = useTranslations("sidebar");
   // D-A6/§7: locale-gated styles (e.g. terse-cjk → zh) are only OFFERED under their locale.
   // Compare the UI language base ("zh-CN" → "zh") against the style's `locale`.
   const uiLang = (useLocale() || "en").split("-")[0];
@@ -199,10 +203,12 @@ export default function CompressionPanel() {
   const derived = deriveDefaultPlan(config.engines, config.enabled);
   const derivedText =
     derived.mode === "off"
-      ? "off"
+      ? t("compressionPipelineOff")
       : derived.stackedPipeline.length > 0
-        ? `runs: ${derived.stackedPipeline.map((s) => s.engine).join(" → ")}`
-        : `mode: ${derived.mode}`;
+        ? t("compressionPipelineRuns", {
+            engines: derived.stackedPipeline.map((s) => s.engine).join(" → "),
+          })
+        : t("compressionPipelineMode", { mode: derived.mode });
 
   if (loading) {
     return (
@@ -236,8 +242,7 @@ export default function CompressionPanel() {
           )}
           {status === "error" && (
             <span className="flex items-center gap-1 text-xs font-medium text-red-500">
-              <span className="material-symbols-outlined text-[14px]">error</span>{" "}
-              {t("saveFailed")}
+              <span className="material-symbols-outlined text-[14px]">error</span> {t("saveFailed")}
             </span>
           )}
           <Toggle
@@ -255,7 +260,8 @@ export default function CompressionPanel() {
         data-testid="derived-pipeline-preview"
         className="mb-4 rounded-md border border-border/60 bg-bg-subtle px-3 py-2 text-xs text-text-muted"
       >
-        <span className="font-medium text-text-main">Effective pipeline:</span> {derivedText}
+        <span className="font-medium text-text-main">{t("compressionEffectivePipeline")}</span>{" "}
+        {derivedText}
       </div>
 
       {/* Adaptive context-budget — read-only computed target (Phase 4C, D-C1 transparency) */}
@@ -269,7 +275,8 @@ export default function CompressionPanel() {
       {/* Engine grid */}
       <div className={`divide-y divide-border ${config.enabled ? "" : "opacity-60"}`}>
         {ENGINE_IDS.map((id) => {
-          const meta = engineMeta(id);
+          const metaRaw = engineMeta(id);
+          const meta = translateEngineMeta(id, metaRaw, ts);
           const engine = config.engines[id] ?? { enabled: false };
           const levels = meta.levels;
           const level = engine.level ?? levels?.[0] ?? "";
@@ -301,7 +308,7 @@ export default function CompressionPanel() {
                   >
                     {levels.map((lvl) => (
                       <option key={lvl} value={lvl}>
-                        {lvl}
+                        {translateEngineLevel(lvl, t)}
                       </option>
                     ))}
                   </select>
@@ -327,9 +334,7 @@ export default function CompressionPanel() {
           <p className="text-sm font-medium text-text-main">
             {t("compressionSettingsOutputStyles")}
           </p>
-          <p className="mt-0.5 text-xs text-text-muted">
-            Inject response-shaping instructions without rewriting provider output. Combine freely.
-          </p>
+          <p className="mt-0.5 text-xs text-text-muted">{t("compressionOutputStylesDesc")}</p>
         </div>
         {OUTPUT_STYLE_IDS.filter((id) => {
           const m = outputStyleMeta(id);
@@ -345,9 +350,7 @@ export default function CompressionPanel() {
             >
               <div className="min-w-0">
                 <p className="text-sm text-text-main">{meta.label}</p>
-                {meta.description && (
-                  <p className="text-xs text-text-muted">{meta.description}</p>
-                )}
+                {meta.description && <p className="text-xs text-text-muted">{meta.description}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <select
@@ -384,15 +387,11 @@ export default function CompressionPanel() {
           or the opt-in LLMLingua-2 SLM Tier-B) + best-effort pre-warm. */}
       <div className="mt-2 flex flex-col gap-3 border-t border-border/30 py-3">
         <label className="flex items-center justify-between">
-          <span className="text-sm font-medium text-text-main">
-            {t("compressionUltraEngine")}
-          </span>
+          <span className="text-sm font-medium text-text-main">{t("compressionUltraEngine")}</span>
           <select
             data-testid="ultra-engine-select"
             value={config.ultraEngine ?? "heuristic"}
-            onChange={(e) =>
-              save({ ultraEngine: e.target.value === "slm" ? "slm" : "heuristic" })
-            }
+            onChange={(e) => save({ ultraEngine: e.target.value === "slm" ? "slm" : "heuristic" })}
             disabled={saving}
             className="w-44 rounded border border-border bg-surface px-2 py-1 text-sm text-text-main"
           >
@@ -405,9 +404,7 @@ export default function CompressionPanel() {
           <>
             <p className="text-xs text-text-muted">{t("compressionUltraSlmHint")}</p>
             <label className="flex items-center justify-between">
-              <span className="text-sm text-text-muted">
-                {t("compressionUltraSlmPrewarm")}
-              </span>
+              <span className="text-sm text-text-muted">{t("compressionUltraSlmPrewarm")}</span>
               <span data-testid="ultra-slm-prewarm-toggle">
                 <Toggle
                   size="sm"
@@ -426,9 +423,7 @@ export default function CompressionPanel() {
       <div className="flex flex-col gap-2 border-t border-border/30 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-text-main">{t("mcpAccessibilityTitle")}</p>
-          <p className="mt-0.5 text-xs text-text-muted">
-            Scopes MCP tool outputs (separate store).
-          </p>
+          <p className="mt-0.5 text-xs text-text-muted">{t("compressionMcpAccessibilityDesc")}</p>
         </div>
         <span data-testid="mcp-accessibility-toggle">
           <Toggle

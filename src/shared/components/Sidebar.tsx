@@ -30,6 +30,7 @@ import {
   type SidebarItemGroup,
   type SidebarItemOrder,
 } from "@/shared/constants/sidebarVisibility";
+import { safeTranslate } from "@/shared/utils/safeTranslate";
 
 const isE2EMode = process.env.NEXT_PUBLIC_OMNIROUTE_E2E_MODE === "1";
 const DEFAULT_EXPANDED: SidebarSectionId = "omni-proxy";
@@ -193,8 +194,7 @@ export default function Sidebar({
       );
   }, []);
 
-  const getSidebarLabel = (key: string, fallback: string) =>
-    typeof t.has === "function" && t.has(key) ? t(key) : fallback;
+  const getSidebarLabel = (key: string, fallback: string) => safeTranslate(t, key, fallback);
 
   const resolveItem = (item: SidebarItemDefinition, hidden: Set<string>) => {
     if (hidden.has(item.id)) return null;
@@ -519,7 +519,7 @@ export default function Sidebar({
         </div>
 
         <nav
-          aria-label="Main navigation"
+          aria-label={t("primarySection")}
           className={cn(
             "min-h-0 flex-1 overflow-y-auto py-1 custom-scrollbar",
             collapsed ? "px-2 space-y-0.5" : "px-3"

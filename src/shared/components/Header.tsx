@@ -30,6 +30,7 @@ import {
   type HideableSidebarItemId,
 } from "@/shared/constants/sidebarVisibility";
 import { useIsElectron } from "@/shared/hooks/useElectron";
+import { safeTranslate } from "@/shared/utils/safeTranslate";
 
 const isE2EMode = process.env.NEXT_PUBLIC_OMNIROUTE_E2E_MODE === "1";
 
@@ -101,6 +102,32 @@ const HEADER_DESCRIPTIONS: Partial<Record<HideableSidebarItemId | "omni-skills",
   // Proxy sub-pages
   "mitm-proxy": "mitmProxyDescription",
   "1proxy": "oneProxyDescription",
+  "embedded-services": "embeddedServicesDescription",
+  "combos-live": "combosLiveDescription",
+  "context-settings": "contextSettingsDescription",
+  "context-headroom": "contextHeadroomDescription",
+  "context-session-dedup": "contextSessionDedupDescription",
+  "context-ccr": "contextCcrDescription",
+  "context-llmlingua": "contextLlmlinguaDescription",
+  "context-lite": "contextLiteDescription",
+  "context-aggressive": "contextAggressiveDescription",
+  "context-ultra": "contextUltraDescription",
+  "compression-studio": "compressionStudioDescription",
+  discovery: "discoveryDescription",
+  plugins: "pluginsDescription",
+  activity: "activityDescription",
+  "provider-stats": "providerStatsDescription",
+  "console-logs": "consoleLogsDescription",
+  "settings-access-tokens": "settingsAccessTokensDescription",
+  "settings-feature-flags": "settingsFeatureFlagsDescription",
+  "settings-sidebar": "settingsSidebarDescription",
+  "global-routing": "globalRoutingDescription",
+  "costs-quota-share": "costsQuotaShareDescription",
+  "costs-free-tiers": "costsFreeTiersDescription",
+  "free-provider-rankings": "freeProviderRankingsDescription",
+  "traffic-inspector": "trafficInspectorDescription",
+  "agent-bridge": "agentBridgeDescription",
+  "audit-a2a": "auditA2aDescription",
 };
 
 // Build href → sidebar item lookup (non-external items only)
@@ -152,7 +179,7 @@ function usePageInfo(pathname: string | null): PageInfo {
     const info = OAUTH_PROVIDERS[pid] || NOAUTH_PROVIDERS[pid] || APIKEY_PROVIDERS[pid];
     if (info) return { title: info.name, description: "", providerId: info.id };
     if (pid.startsWith(CLAUDE_CODE_COMPATIBLE_PREFIX))
-      return { title: "CC Compatible", description: "", providerId: "claude" };
+      return { title: th("ccCompatible"), description: "", providerId: "claude" };
     if (pid.startsWith(OPENAI_COMPATIBLE_PREFIX))
       return { title: th("openaiCompatible"), description: "", providerId: "oai-cc" };
     if (pid.startsWith(ANTHROPIC_COMPATIBLE_PREFIX))
@@ -163,9 +190,18 @@ function usePageInfo(pathname: string | null): PageInfo {
   const item = getSidebarItem(pathname);
   if (item) {
     const descKey = HEADER_DESCRIPTIONS[item.id];
+    const title = safeTranslate(ts, item.i18nKey, item.labelFallback ?? item.id);
+    let description = "";
+    if (descKey) {
+      description = safeTranslate(th, descKey, item.subtitleFallback ?? "");
+    } else if (item.subtitleKey) {
+      description = safeTranslate(ts, item.subtitleKey, item.subtitleFallback ?? "");
+    } else if (item.subtitleFallback) {
+      description = item.subtitleFallback;
+    }
     return {
-      title: ts(item.i18nKey),
-      description: descKey ? th(descKey) : "",
+      title,
+      description,
       icon: item.icon,
     };
   }
@@ -247,11 +283,11 @@ export default function Header({
               type="button"
               onClick={onOpenCommandPalette}
               className="hidden md:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-bg-subtle text-text-muted hover:text-text-main hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
-              title="Quick navigation (⌘K / Ctrl+K)"
-              aria-label="Open quick navigation"
+              title={t("quickNavTitle")}
+              aria-label={t("openQuickNav")}
             >
               <span className="material-symbols-outlined text-[16px]">search</span>
-              <span className="text-xs">Quick nav</span>
+              <span className="text-xs">{t("quickNav")}</span>
               <kbd className="hidden lg:inline-flex font-mono text-[10px] px-1 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">
                 {isMac ? "⌘K" : "Ctrl+K"}
               </kbd>
@@ -260,7 +296,7 @@ export default function Header({
               type="button"
               onClick={onOpenCommandPalette}
               className="md:hidden p-2 rounded-lg text-text-muted hover:text-text-main hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-              aria-label="Open quick navigation"
+              aria-label={t("openQuickNav")}
             >
               <span className="material-symbols-outlined">search</span>
             </button>
